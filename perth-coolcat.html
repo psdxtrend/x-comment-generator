@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perth × Coolcat Comment Generator</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:720px;margin:30px auto;padding:16px;background:#f6f1ec;color:#1e2a2c}
+  h1{font-size:1.35rem;margin:0 0 4px}
+  .sub{color:#6a7678;font-size:.95rem;margin-bottom:14px}
+  .notice{background:#eef5f5;border-left:4px solid #2c5d66;padding:10px 14px;font-size:.9rem;margin-bottom:18px}
+  .stats{font-size:.9rem;color:#6a7678;margin-bottom:8px;display:flex;justify-content:space-between}
+  .preview{background:#fffdfb;border:1px solid #d7e3e4;border-radius:10px;padding:16px;min-height:120px;white-space:pre-wrap;line-height:1.55}
+  .preview.empty{color:#6a7678}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+  button{background:#2c5d66;color:#fff;border:none;padding:11px 18px;border-radius:999px;cursor:pointer;font-size:.95rem}
+  button.secondary{background:#fff;color:#1e2a2c;border:1px solid #d7e3e4}
+</style>
+</head>
+<body>
+  <h1>Perth × Coolcat Comment Generator</h1>
+  <p class="sub">Black polo + red cat logo • Cool & sharp vibe</p>
+  <div class="notice">
+    Press <strong>Generate & Copy</strong>. Each click shows a new comment and automatically copies it.
+  </div>
+
+  <div class="stats">
+    <span id="count">Copied: 0</span>
+    <span id="pool">Pool: loading...</span>
+  </div>
+  <div class="preview empty" id="preview">Your comment will appear here.</div>
+
+  <div class="controls">
+    <button id="gen">Generate & Copy</button>
+    <button class="secondary" id="reset">Reset Pool</button>
+  </div>
+
+<script>
+const openings = [
+  "Perth looks incredibly sharp in this black Coolcat polo.",
+  "The red cat logo on the black shirt suits him perfectly.",
+  "Perth’s cool energy with these sunglasses is unmatched.",
+  "This Coolcat look on Perth feels so clean and stylish.",
+  "He makes the simple black polo look expensive.",
+  "Perth sitting like that in the Coolcat shirt is pure visual.",
+  "The black outfit with the small red logo works so well on him.",
+  "Perth’s side profile in this shot is dangerously good.",
+  "Coolcat really chose the right person for this aesthetic.",
+  "Perth looks effortlessly cool in every Coolcat piece.",
+  "That black polo with the tiny red cat is such a soft flex.",
+  "Perth’s presence elevates the whole Coolcat look.",
+  "The sunglasses and black polo combo is pure attitude.",
+  "He carries the Coolcat brand so naturally.",
+  "Perth in all black with that small red detail is perfection.",
+  "This photo shows exactly why brands love working with him.",
+  "The way Perth wears Coolcat feels both casual and premium.",
+  "His jawline and the black polo are a dangerous combination.",
+  "Perth makes even a simple polo look high fashion.",
+  "Coolcat on Perth just hits different.",
+  "The relaxed pose on the black couch makes the look even better.",
+  "Perth’s cool aura is strong in this Coolcat post.",
+  "That little red cat logo becomes the main character next to him.",
+  "Perth looks like he walked out of a fashion editorial.",
+  "The black polo fits his vibe so perfectly.",
+  "Perth and Coolcat are a clean visual match.",
+  "He looks calm, sharp and completely in control in this shot.",
+  "The red detail against the black shirt is such a nice touch.",
+  "Perth’s styling in this Coolcat piece feels intentional.",
+  "This is the kind of quiet confidence only Perth pulls off."
+];
+
+const middles = [
+  "The overall vibe is clean and strong.",
+  "Everything about this shot feels intentional.",
+  "His presence makes the clothes look better.",
+  "The visual is simple but very effective.",
+  "He carries the brand with so much ease.",
+  "The black-on-black look works perfectly on him.",
+  "That small red logo stands out beautifully.",
+  "The sunglasses add the final cool layer.",
+  "His side angle makes the photo even stronger.",
+  "The fit looks tailored just for him.",
+  "He turns a basic polo into a statement.",
+  "The energy in this frame is quiet but powerful.",
+  "Everything feels polished without trying too hard.",
+  "The composition highlights his features so well.",
+  "He makes the Coolcat aesthetic look premium.",
+  "The whole look feels expensive and effortless.",
+  "His face card never declines in black.",
+  "The atmosphere of the photo is pure cool.",
+  "He owns every part of this visual.",
+  "The details come together so nicely.",
+  "It feels both casual and high-end at the same time.",
+  "His posture adds so much to the shot.",
+  "The brand looks better because of him.",
+  "There’s a strong main character energy here.",
+  "The simplicity makes it even more striking.",
+  "He looks completely at home in this style.",
+  "The lighting and pose work perfectly together.",
+  "It’s a clean and memorable visual.",
+  "He elevates every piece he wears.",
+  "The cool factor is at maximum in this post."
+];
+
+const endings = [
+  "Absolutely love this look.",
+  "Visuals are insane.",
+  "My eyes are blessed.",
+  "Peak Perth energy.",
+  "This is pure perfection.",
+  "Can’t stop looking at this.",
+  "The aura is strong.",
+  "Clean and deadly.",
+  "One of his best recent shots.",
+  "He never misses.",
+  "This hit different.",
+  "Serving looks as always.",
+  "Face card never declines.",
+  "Quiet but powerful.",
+  "Main character energy.",
+  "Too good looking.",
+  "The fit is immaculate.",
+  "Simply iconic.",
+  "This is the one.",
+  "Coolness overloaded.",
+  "Everything about this is right.",
+  "I need more of this vibe.",
+  "Perth understood the assignment.",
+  "Visuals on another level.",
+  "This is art.",
+  "He looks unreal.",
+  "Forever a visual king.",
+  "The standard is high.",
+  "No notes, just perfection.",
+  "This photo lives rent free in my head."
+];
+
+const pool = [];
+const seen = new Set();
+
+openings.forEach(o => {
+  middles.forEach(m => {
+    endings.forEach(e => {
+      const body = `${o} ${m} ${e}`;
+      if (!seen.has(body)) {
+        seen.add(body);
+        pool.push(body);
+      }
+    });
+    // shorter version
+    const body2 = `${o} ${m}`;
+    if (!seen.has(body2)) {
+      seen.add(body2);
+      pool.push(body2);
+    }
+  });
+});
+
+let order = pool.map((_, i) => i);
+let cursor = 0;
+let copied = 0;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+shuffle(order);
+
+document.getElementById("pool").textContent = `Pool: ${pool.length.toLocaleString()} comments`;
+
+async function genCopy() {
+  if (cursor >= order.length) {
+    shuffle(order);
+    cursor = 0;
+  }
+  const comment = pool[order[cursor++]];
+  
+  const preview = document.getElementById("preview");
+  preview.textContent = comment;
+  preview.classList.remove("empty");
+
+  try {
+    await navigator.clipboard.writeText(comment);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = comment;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  }
+
+  copied++;
+  document.getElementById("count").textContent = `Copied: ${copied}`;
+}
+
+document.getElementById("gen").onclick = genCopy;
+
+document.getElementById("reset").onclick = () => {
+  shuffle(order);
+  cursor = 0;
+  copied = 0;
+  document.getElementById("count").textContent = "Copied: 0";
+  document.getElementById("preview").textContent = "Pool đã reset. Bấm Generate & Copy để bắt đầu.";
+  document.getElementById("preview").classList.add("empty");
+};
+</script>
+</body>
+</html>
