@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santa × Felix × Coolcat · Comment Generator</title>
+<style>
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    max-width: 720px;
+    margin: 30px auto;
+    padding: 16px;
+    background: #f6f1ec;
+    color: #1e2a2c;
+  }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .sub { color: #6a7678; font-size: 0.95rem; margin-bottom: 14px; }
+  .notice {
+    background: #eef5f5;
+    border-left: 4px solid #2c5d66;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    margin-bottom: 18px;
+  }
+  .stats {
+    font-size: 0.9rem;
+    color: #6a7678;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .preview {
+    background: #fffdfb;
+    border: 1px solid #d7e3e4;
+    border-radius: 10px;
+    padding: 16px;
+    min-height: 120px;
+    white-space: pre-wrap;
+    line-height: 1.55;
+  }
+  .preview.empty { color: #6a7678; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+    align-items: center;
+  }
+  button {
+    background: #2c5d66;
+    color: #fff;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+  button:active { opacity: 0.85; }
+  button.secondary {
+    background: #fff;
+    color: #1e2a2c;
+    border: 1px solid #d7e3e4;
+  }
+</style>
+</head>
+<body>
+  <h1>Santa × Felix × Coolcat Comment Generator</h1>
+  <p class="sub">Based on Santa’s IG post with Felix & Coolcat.global</p>
+  <div class="notice">
+    Press <strong>Generate &amp; Copy</strong>. Each click shows the next unique comment and automatically copies it. No hashtags or tags.
+  </div>
+
+  <div class="stats">
+    <span id="count">Copied: 0</span>
+    <span id="pool">Pool: loading...</span>
+  </div>
+  <div class="preview empty" id="preview">Your comment will appear here.</div>
+
+  <div class="controls">
+    <button id="gen">Generate &amp; Copy</button>
+    <button class="secondary" id="reset">Reset Pool</button>
+  </div>
+
+<script>
+const openings = [
+  "Santa and Felix look so precious together in this shot.",
+  "Papa Santa with baby Felix is pure heart melting content.",
+  "These two cats in one frame are everything.",
+  "Felix next to Santa is the cutest duo ever.",
+  "The way Santa poses with Felix feels so soft and genuine.",
+  "Coolcat moment with Santa and his little one hits different.",
+  "Santa and Felix matching energy in this photo is unreal.",
+  "Black cat and orange kitten together is peak cuteness.",
+  "Santa looking after Felix like the best papa.",
+  "This Coolcat collab with Santa and Felix is too sweet.",
+  "Felix really is Santa’s mini version and it’s adorable.",
+  "Seeing Santa and Felix share the frame makes my day.",
+  "The chemistry between Santa and his cats is unmatched.",
+  "Coolcat.global chose the perfect pair for this moment.",
+  "Santa and Felix radiating pure warmth here.",
+  "Papa and son vibes from Santa and Felix are strong.",
+  "Two cats, one frame, endless cuteness overload.",
+  "Santa holding space for Felix so gently in this post.",
+  "Felix looks so happy next to his papa Santa.",
+  "This is the softest Santa content with Felix yet.",
+  "Santa and Felix make the Coolcat aesthetic perfect.",
+  "The orange and black combo with Santa is so charming.",
+  "Every photo of Santa with Felix feels like home.",
+  "Coolcat and Santa created such a wholesome moment.",
+  "Felix stealing the spotlight while Santa smiles softly.",
+  "Santa’s love for Felix shines through every frame.",
+  "This duo never fails to make hearts melt.",
+  "Santa and his little Felix are simply too cute.",
+  "The quiet bond between Santa and Felix is beautiful.",
+  "Coolcat moment captured perfectly with these two."
+];
+
+const middles = [
+  "Their presence together feels so natural and calm.",
+  "You can really feel the soft energy between them.",
+  "The composition makes everything look even sweeter.",
+  "It is impossible not to smile at this scene.",
+  "They complement each other in the most adorable way.",
+  "The lighting and framing make it extra special.",
+  "Such a gentle and loving atmosphere in the photo.",
+  "Fans are completely soft for this kind of content.",
+  "It captures their bond in the simplest beautiful way.",
+  "Everything about this shot feels warm and genuine.",
+  "The cats look so comfortable around Santa.",
+  "It is the kind of moment that stays with you.",
+  "Santa’s calm presence makes the cats look even cuter.",
+  "The whole frame is filled with pure soft vibes.",
+  "They create such a peaceful and happy picture.",
+  "You can tell how much care is in this moment.",
+  "The pairing of colors and personalities works perfectly.",
+  "It is simple content but hits the heart hard.",
+  "Santa always knows how to make these moments special.",
+  "The cats bring out the softest side of him.",
+  "This feels like a quiet everyday joy captured well.",
+  "Their expressions make the photo feel alive.",
+  "It is wholesome content at its finest.",
+  "Everything looks so balanced and heartwarming.",
+  "The brand moment feels natural because of them.",
+  "Fans will keep rewatching this for the cuteness.",
+  "It shows how much personality both cats have.",
+  "Santa’s gentle vibe elevates the whole shot.",
+  "The love between papa and kitten is clear.",
+  "Such a perfect freeze-frame of pure softness."
+];
+
+const endings = [
+  "Absolutely adorable.",
+  "Too cute for words.",
+  "Heart is so full right now.",
+  "This made my whole day better.",
+  "Please more moments like this.",
+  "Protect this energy forever.",
+  "Soft content we all needed.",
+  "Melting completely over here.",
+  "Pure serotonin in photo form.",
+  "Cannot get enough of them.",
+  "This is peak comfort content.",
+  "Smiling so hard right now.",
+  "Keep the soft posts coming.",
+  "Best duo without a doubt.",
+  "Feeling so warm after seeing this.",
+  "They never miss with cuteness.",
+  "This is everything good in the world.",
+  "Saving this one forever.",
+  "My favorite kind of content.",
+  "Simply the best.",
+  "Thank you for this soft moment.",
+  "Need more of Santa and Felix together.",
+  "This is pure happiness.",
+  "Obsessed with how cute they are.",
+  "Perfect in every way.",
+  "My heart cannot handle this.",
+  "Such a wholesome capture.",
+  "Love everything about this post.",
+  "This is how you do cute content.",
+  "Feeling blessed by this photo."
+];
+
+// Build large unique pool
+const pool = [];
+const seen = new Set();
+
+openings.forEach(o => {
+  middles.forEach(m => {
+    endings.forEach(e => {
+      const body = `${o} ${m} ${e}`;
+      if (!seen.has(body)) {
+        seen.add(body);
+        pool.push(body);
+      }
+    });
+    // shorter 2-part versions
+    const body2 = `${o} ${m}`;
+    if (!seen.has(body2)) {
+      seen.add(body2);
+      pool.push(body2);
+    }
+  });
+});
+
+// Extra variation with slight rewrites for more uniqueness
+const extras = [
+  "Santa and Felix together always hit different.",
+  "The Coolcat post with these two is pure gold.",
+  "Papa Santa and baby Felix never disappoint.",
+  "Two cats and Santa = instant serotonin.",
+  "This frame with Santa and Felix is perfection.",
+  "Coolcat really captured the softest side of Santa.",
+  "Felix looking so tiny next to his papa is everything.",
+  "Santa’s cat content is always top tier.",
+  "Black and orange cats with Santa is elite combo.",
+  "The bond here is so pure and beautiful."
+];
+
+extras.forEach(ex => {
+  endings.forEach(e => {
+    const body = `${ex} ${e}`;
+    if (!seen.has(body)) {
+      seen.add(body);
+      pool.push(body);
+    }
+  });
+});
+
+let order = pool.map((_, i) => i);
+let cursor = 0;
+let copied = 0;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+shuffle(order);
+
+document.getElementById("pool").textContent = `Pool: ${pool.length.toLocaleString()} comments`;
+
+async function genCopy() {
+  if (cursor >= order.length) {
+    shuffle(order);
+    cursor = 0;
+  }
+  const comment = pool[order[cursor++]];
+  
+  const preview = document.getElementById("preview");
+  preview.textContent = comment;
+  preview.classList.remove("empty");
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(comment);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = comment;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    copied++;
+    document.getElementById("count").textContent = `Copied: ${copied}`;
+  } catch (e) {
+    alert("Copy failed – please select and copy manually.");
+  }
+}
+
+document.getElementById("gen").onclick = genCopy;
+
+document.getElementById("reset").onclick = () => {
+  shuffle(order);
+  cursor = 0;
+  copied = 0;
+  document.getElementById("count").textContent = "Copied: 0";
+  document.getElementById("preview").textContent = "Pool reset. Click Generate & Copy to start again.";
+  document.getElementById("preview").classList.add("empty");
+};
+</script>
+</body>
+</html>
