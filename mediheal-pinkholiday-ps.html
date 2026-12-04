@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X Comment Generator · PERTHSANTA × MEDIHEAL PINK HOLIDAY</title>
+<style>
+:root {
+  --bg: #fff0f5;
+  --paper: #fff8fb;
+  --ink: #2a0a1f;
+  --muted: #7a4a65;
+  --line: #f0c4d8;
+  --clinic: #e83e8c;
+  --clinic-dark: #c2185b;
+  --gold: #f48fb1;
+  --chip: #fce4ec;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 32px 18px 56px; }
+h1 { margin: 0 0 8px; font-size: 26px; font-weight: 600; letter-spacing: -0.03em; }
+.sub { margin: 0; color: var(--muted); line-height: 1.5; font-size: 15px; }
+.notice {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: var(--chip);
+  border-left: 3px solid var(--gold);
+  color: #5c2a45;
+  font-size: 14px;
+}
+.stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 22px 0 16px;
+  font-size: 15px;
+}
+.count { font-weight: 600; }
+.pool { color: var(--muted); }
+.preview {
+  min-height: 220px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 16px;
+  white-space: pre-wrap;
+  line-height: 1.55;
+  font-size: 15px;
+}
+.preview.empty { color: var(--muted); }
+.actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+button {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 10px;
+  min-height: 32px;
+}
+.primary { background: var(--clinic); color: #fff; }
+.primary:hover { background: var(--clinic-dark); }
+.secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+.secondary:hover { background: #fce4ec; }
+.secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
+  min-height: 32px;
+  cursor: pointer;
+}
+.switch {
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: #e0b8c8;
+  position: relative;
+  flex: 0 0 auto;
+  transition: background 0.2s ease;
+}
+.switch i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+.toggle.on .switch { background: var(--clinic); }
+.toggle.on .switch i { transform: translateX(16px); }
+.toggle span { font-size: 13px; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 14px;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.2s ease;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>X Comment Generator</h1>
+      <p class="sub">PERTHSANTA × MEDIHEAL PINK HOLIDAY · TikTok Live · Siam Square</p>
+      <div class="notice">
+        Press Generate &amp; Copy. Trend start ~18:15 BKK. Do not use keyword/hashtag before official time.
+      </div>
+    </header>
+    <div class="stats">
+      <div class="count" id="count">Copied: 0 comments</div>
+      <div class="pool" id="pool"></div>
+    </div>
+    <div class="preview empty" id="preview">Your comment will appear here.</div>
+    <div class="actions">
+      <button class="primary" id="generate" type="button">Generate &amp; Copy</button>
+      <button class="secondary" id="post" type="button" disabled>Post X</button>
+      <button class="toggle" id="extra" type="button" aria-pressed="false">
+        <span class="switch"><i></i></span>
+        <span id="extraLabel">Off: keyword + main hashtag</span>
+      </button>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+<script>
+const LIMIT = 280;
+
+const openings = [
+  "PerthSanta is about to light up the whole Pink Holiday vibe tonight.",
+  "Can't stop thinking about PerthSanta walking into that MEDIHEAL space.",
+  "The excitement for PerthSanta at Pink Holiday is actually unreal.",
+  "Waiting for that first glimpse of PerthSanta on the TikTok Live.",
+  "PerthSanta + pink holiday energy is exactly what we needed.",
+  "My heart is already racing for PerthSanta at Siam Square.",
+  "This MEDIHEAL event just feels different because PerthSanta is there.",
+  "Imagining PerthSanta interacting with the fans already has me soft.",
+  "PerthSanta is going to make this Pink Holiday feel so warm.",
+  "The way PerthSanta shows up for brand events always hits different.",
+  "So curious how PerthSanta will play with the products tonight.",
+  "PerthSanta in that pink holiday atmosphere… I'm not ready.",
+  "Everyone is counting down to PerthSanta on the live.",
+  "PerthSanta and the MEDIHEAL stage is pure comfort content.",
+  "The fan zone energy is already high just knowing PerthSanta is coming.",
+  "PerthSanta always brings that soft but bright presence.",
+  "Can't wait to see the little interactions between Perth and Santa.",
+  "This is the kind of event where PerthSanta shines the most.",
+  "PerthSanta walking around the pop-up is going to feel magical.",
+  "The whole timeline is ready for PerthSanta Pink Holiday moments.",
+  "PerthSanta making the brand feel personal again.",
+  "That signature PerthSanta chemistry is going to steal the live.",
+  "Already saving space in my gallery for PerthSanta clips.",
+  "PerthSanta + holiday lights + skincare talk = perfect combo.",
+  "The curiosity about how cute they'll be tonight is killing me."
+];
+
+const middles = [
+  "Hoping for those small smiles and soft glances between them.",
+  "The way they talk to fans always feels so genuine and warm.",
+  "Can't wait for the little teasing moments and laughter.",
+  "Their natural chemistry makes every brand event feel special.",
+  "Looking forward to them trying products and reacting in real time.",
+  "Those tiny interactions with the crowd always melt everyone.",
+  "Perth's calm energy next to Santa's brightness is addictive.",
+  "Imagining them holding the polaroid and signing with that soft look.",
+  "The way they hype the brand while still being themselves is perfect.",
+  "Hoping for lots of eye contact and little inside jokes.",
+  "Their fan service always feels thoughtful instead of forced.",
+  "The pink theme is going to make every PerthSanta moment softer.",
+  "Waiting for those quiet caring gestures they always do.",
+  "They make even product talk feel like a conversation with friends.",
+  "Curious which one will get shy first when the fans cheer loud.",
+  "Their presence alone already makes the whole live feel brighter.",
+  "Hoping for lots of cute reactions when they open the sets.",
+  "The way they look at each other during events never fails.",
+  "Every small moment with fans becomes a memory with them.",
+  "Their energy together always lifts the entire brand atmosphere.",
+  "Can't wait to see them in the holiday setup with soft lights.",
+  "Those genuine laughs and little touches are what we live for.",
+  "They always manage to make the fans feel seen.",
+  "The combination of skincare talk and PerthSanta softness is elite.",
+  "Hoping the live captures all the little dth moments clearly."
+];
+
+const closers = [
+  "This is going to be such a soft and happy night.",
+  "So ready for all the PerthSanta content coming.",
+  "Pink Holiday already feels warmer because of them.",
+  "Can't wait to scream over every second.",
+  "PerthSanta always delivers the cutest memories.",
+  "My heart is so full already and it hasn't started.",
+  "This event is going to live rent free in my mind.",
+  "Grateful MEDIHEAL brought PerthSanta for us.",
+  "The timeline is about to be flooded with sweetness.",
+  "Hoping every fan gets a little piece of that joy.",
+  "PerthSanta making the holiday season better already.",
+  "Ready to collect every soft moment like treasures.",
+  "This is the kind of night that keeps the fandom glowing.",
+  "So excited to see them shine in pink vibes.",
+  "The chemistry is going to hit different tonight.",
+  "Counting every second until they appear.",
+  "PerthSanta + fans = pure serotonin.",
+  "This live is going to feel like a warm hug.",
+  "Can't wait to rewatch every clip later.",
+  "The soft energy is already winning.",
+  "PerthSanta always makes brand events feel personal.",
+  "My favorite pairing in the softest setting possible.",
+  "Ready for all the dth and heart-flutter moments.",
+  "This is peak comfort content incoming.",
+  "So proud and happy to support them tonight."
+];
+
+const pool = [];
+openings.forEach(o => {
+  middles.forEach(m => {
+    closers.forEach(c => pool.push(o + " " + m + " " + c));
+  });
+});
+
+let order = pool.map((_, i) => i);
+let cursor = 0;
+let copied = 0;
+let current = "";
+let lastBody = "";
+let extraOn = false;
+
+const countEl = document.getElementById("count");
+const poolEl = document.getElementById("pool");
+const preview = document.getElementById("preview");
+const postBtn = document.getElementById("post");
+const toast = document.getElementById("toast");
+const extraBtn = document.getElementById("extra");
+const extraLabel = document.getElementById("extraLabel");
+
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+}
+shuffle(order);
+
+function showToast(text) {
+  toast.textContent = text;
+  toast.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove("show"), 1400);
+}
+
+function suffix() {
+  const mainKey = "PERTHSANTA PINK HOLIDAY LIVE";
+  const mainHashtag = "#MEDIHEALxPerthSanta";
+
+  const tags = extraOn
+    ? mainHashtag + "\n#PerthSanta #เพิร์ธแซนต้า"
+    : mainHashtag;
+
+  return "\n\n" + mainKey + "\n\n" + tags;
+}
+
+function build(body) {
+  return body + suffix();
+}
+
+function refreshExtra() {
+  extraBtn.classList.toggle("on", extraOn);
+  extraBtn.setAttribute("aria-pressed", extraOn ? "true" : "false");
+  extraLabel.textContent = extraOn
+    ? "On: + #PerthSanta #เพิร์ธแซนต้า"
+    : "Off: keyword + main hashtag";
+  if (!lastBody) return;
+  current = build(lastBody);
+  if (current.length > LIMIT) {
+    lastBody = "";
+    current = "";
+    preview.textContent = "Your comment will appear here.";
+    preview.classList.add("empty");
+    postBtn.disabled = true;
+    return;
+  }
+  preview.textContent = current;
+  preview.classList.remove("empty");
+}
+
+async function generate() {
+  const tail = suffix();
+  const room = LIMIT - tail.length;
+  let body = "";
+  for (let n = 0; n < pool.length; n++) {
+    if (cursor >= order.length) {
+      shuffle(order);
+      cursor = 0;
+    }
+    const next = pool[order[cursor++]];
+    if (next.length <= room) {
+      body = next;
+      break;
+    }
+  }
+  if (!body) {
+    showToast("No comment fits.");
+    return;
+  }
+  lastBody = body;
+  current = build(body);
+  preview.textContent = current;
+  preview.classList.remove("empty");
+  postBtn.disabled = false;
+  try {
+    await navigator.clipboard.writeText(current);
+    copied += 1;
+    countEl.textContent = "Copied: " + copied + " comments";
+    showToast("Copied");
+  } catch (err) {
+    showToast("Copy failed. Select the text manually.");
+  }
+}
+
+poolEl.textContent = "Pool: " + pool.length + " comments";
+document.getElementById("generate").addEventListener("click", generate);
+extraBtn.addEventListener("click", () => {
+  extraOn = !extraOn;
+  refreshExtra();
+});
+postBtn.addEventListener("click", () => {
+  if (!current || current.length > LIMIT) return;
+  window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(current), "_blank", "noopener");
+});
+document.addEventListener("keydown", (event) => {
+  if (event.code !== "Space") return;
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON") return;
+  event.preventDefault();
+  generate();
+});
+</script>
+</body>
+</html>
